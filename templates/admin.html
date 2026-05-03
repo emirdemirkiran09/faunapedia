@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistem Yönetimi</title>
+    <style>
+        body { background: #0a0a0c; color: #fff; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: #16181c; padding: 40px; border-radius: 12px; width: 100%; max-width: 500px; border: 1px solid #2a2d32; box-sizing: border-box; max-height: 90vh; overflow-y: auto; }
+        h2 { text-align: center; margin-top: 0; margin-bottom: 25px; color: #4caf50; }
+        input, select, textarea { width: 100%; padding: 14px; margin-bottom: 15px; background: #202327; border: 1px solid #333; color: white; border-radius: 8px; box-sizing: border-box; }
+        input[type="file"] { padding: 10px; background: #2a2d32; }
+        button { width: 100%; padding: 14px; background: #4caf50; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        button:hover { background: #388e3c; }
+        .logout { display: block; text-align: center; margin-top: 20px; color: #ff5252; text-decoration: none; }
+        
+        .animal-list-item { display: flex; justify-content: space-between; align-items: center; background: #202327; padding: 10px 15px; margin-bottom: 10px; border-radius: 6px; }
+        .btn-delete { background: #ff5252; width: auto; padding: 8px 15px; margin: 0; }
+        .btn-delete:hover { background: #d32f2f; }
+    </style>
+</head>
+<body>
+
+{% if not logged_in %}
+<div class="container">
+    <h2>Yönetici Girişi</h2>
+    {% if error %}<p style="color:#ff5252; text-align:center;">{{ error }}</p>{% endif %}
+    <form method="POST">
+        <input type="text" name="username" placeholder="Kullanıcı Adı" required>
+        <input type="password" name="password" placeholder="Şifre" required>
+        <button type="submit">Giriş Yap</button>
+    </form>
+</div>
+{% else %}
+<div class="container">
+    <h2>Yeni Hayvan Ekle</h2>
+    <input type="text" id="isim" placeholder="Hayvan İsmi">
+    <select id="kategori">
+        <option value="memeliler">Memeliler</option>
+        <option value="kuslar">Kuşlar</option>
+        <option value="surungenler">Sürüngenler</option>
+        <option value="deniz">Deniz Canlıları</option>
+    </select>
+    <textarea id="kisa_aciklama" rows="2" placeholder="Kısa açıklama..."></textarea>
+    <textarea id="uzun_aciklama" rows="4" placeholder="Uzun ansiklopedik metin..."></textarea>
+    <input type="file" id="gorsel" accept="image/*">
+    <button onclick="kaydet()" id="kayitBtn">Kaydet</button>
+
+    <!-- SİLME LİSTESİ -->
+    <div style="margin-top: 40px; border-top: 1px solid #333; padding-top: 20px;">
+        <h2 style="color: #ff5252; font-size: 1.2rem;">Mevcut Hayvanları Sil</h2>
+        <div id="silme-listesi">Yükleniyor...</div>
+    </div>
+
+    <a href="/admin/logout" class="logout">Çıkış Yap</a>
+</div>
+
+<script>
+    async function kaydet() {
+        const fileInput = document.getElementById('gorsel');
+        if(fileInput.files.length === 0) { alert("Fotoğraf seçin!"); return; }
+
+        const formData = new FormData();
+        formData.append('name', document.getElementById('isim').value);
+        formData.append('category', document.getElementById('kategori').value);
+        formData.append('short_desc', document.getElementById('kisa_aciklama').value);
+        formData.append('long_desc', document.getElementById('uzun_aciklama').value);
+        formData.append('image', fileInput.files[0]);
+
+        const res = await fetch('/admin/add_animal', { method: 'POST', body: formData });
+        if(res.ok) {
+            alert('Eklendi!');
+            window.location.reload();
+        }
+    }
+
+    // Hayvanları listele
+    async function loadAnimalsForDelete() {
+        const res = await fetch('/api/animals');
+        const animals = await res.json();
+        const liste = document.getElementById('silme-listesi');
+        
+        if (animals.length === 0) {
+            liste.innerHTML = "<p style='color:#888; text-align:center;'>Sistemde hayvan yok.</p>";
+            return;
+        }
+
+        liste.innerHTML = "";
+        animals.forEach(a => {
+            liste.innerHTML += `
+                <div class="animal-list-item">
+                    <span>${a.name}</span>
+                    <button class="btn-delete" onclick="hayvanSil(${a.id})">Sil</button>
+                </div>
+            `;
+        });
+    }
+
+    // Silme fonksiyonu
+    async function hayvanSil(id) {
+        if(!confirm("Bu hayvanı ve görselini tamamen silmek istediğinize emin misiniz?")) return;
+        
+        const res = await fetch(`/admin/delete_animal/${id}`, { method: 'DELETE' });
+        if(res.ok) {
+            loadAnimalsForDelete(); // Listeyi yenile
+        } else {
+            alert("Silinirken hata oluştu.");
+        }
+    }
+
+    window.onload = loadAnimalsForDelete;
+</script>
+{% endif %}
+
+</body>
+</html>

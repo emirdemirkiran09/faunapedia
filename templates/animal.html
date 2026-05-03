@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ animal.name }} | FaunaPedia</title>
+    <style>
+        body { background: #0f1113; color: #e0e0e0; font-family: sans-serif; margin: 0; padding: 40px 20px; display: flex; justify-content: center; }
+        .page-container { background: #1a1d21; max-width: 800px; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid #333; }
+        .cover-img { width: 100%; height: 400px; object-fit: cover; background: #222; }
+        .content { padding: 40px; }
+        .back-btn { display: inline-block; margin-bottom: 20px; color: #4caf50; text-decoration: none; font-weight: bold; }
+        h1 { color: #4caf50; margin: 0 0 10px 0; font-size: 2.5rem; }
+        .badge { background: #333; padding: 6px 15px; border-radius: 20px; font-size: 0.85rem; display: inline-block; margin-bottom: 25px; text-transform: uppercase; letter-spacing: 1px; }
+        .short-desc { font-size: 1.1rem; color: #fff; font-weight: bold; margin-bottom: 20px; border-left: 4px solid #4caf50; padding-left: 15px; }
+        .long-desc { font-size: 1.05rem; line-height: 1.8; color: #bbb; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+
+<div class="page-container">
+    <img src="{{ url_for('static', filename=animal.image_path) }}" class="cover-img" alt="{{ animal.name }}">
+    <div class="content">
+        <a href="/" class="back-btn">← Ana Sayfaya Dön</a>
+        <h1>{{ animal.name }}</h1>
+        <div class="badge">{{ animal.category }}</div>
+        
+        <div class="short-desc">{{ animal.short_desc }}</div>
+        <div class="long-desc">{{ animal.long_desc }}</div>
+    </div>
+</div>
+
+</body>
+</html>

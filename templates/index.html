@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>FaunaPedia | Vahşi Yaşam</title>
+    <style>
+        :root { --primary: #4caf50; --bg-dark: #0f1113; --card-bg: #1a1d21; --text-main: #e0e0e0; }
+        body { background-color: var(--bg-dark); color: var(--text-main); font-family: sans-serif; margin: 0; }
+        
+        /* NAVBAR & FİLTRELER */
+        nav { position: fixed; top: 0; width: 100%; background: rgba(15,17,19,0.95); padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; z-index: 1000; border-bottom: 1px solid #333;}
+        .logo { font-weight: bold; font-size: 1.5rem; color: var(--primary); }
+        .filters { display: flex; gap: 15px; }
+        .filter-btn { background: transparent; border: 1px solid #333; color: white; padding: 6px 15px; border-radius: 20px; cursor: pointer; transition: 0.2s; font-size: 0.9rem;}
+        .filter-btn:hover, .filter-btn.active { background: var(--primary); border-color: var(--primary); }
+        
+        .auth-menu { display: flex; gap: 10px; align-items: center; }
+        .auth-btn { background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .auth-btn.outline { background: transparent; border: 1px solid var(--primary); }
+        .logout-btn { background: #d32f2f; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; display: none; }
+        #greeting { display: none; color: var(--primary); font-weight: bold; margin-right: 10px; }
+
+        .hero { height: 40vh; display: flex; align-items: center; justify-content: center; background: #111; margin-top: 60px; text-align: center; }
+        
+        /* GRID & KARTLAR */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; padding: 40px; }
+        .animal-card { background: var(--card-bg); border-radius: 12px; overflow: hidden; cursor: pointer; text-decoration: none; color: inherit; transition: 0.3s; display: block; border: 1px solid #2a2d32; }
+        .animal-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .animal-img { width: 100%; height: 200px; object-fit: cover; background: #222; }
+        .info { padding: 20px; }
+        .info h3 { color: var(--primary); margin: 0 0 10px 0; }
+        .info p { margin: 0; color: #9aa0a6; font-size: 0.9rem; line-height: 1.5; }
+
+        /* MODALS */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-content { background: var(--card-bg); padding: 40px; border-radius: 15px; width: 90%; max-width: 400px; border: 1px solid #333; position: relative; }
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; cursor: pointer; color: #888; }
+        .close-btn:hover { color: white; }
+        .modal h2 { margin-top: 0; color: var(--primary); margin-bottom: 20px; text-align: center;}
+        .modal input { width: 100%; padding: 12px; margin-bottom: 15px; background: #25282c; border: 1px solid #333; color: white; border-radius: 6px; box-sizing: border-box;}
+        .modal-footer { margin-top: 15px; text-align: center; font-size: 0.85rem; }
+        .modal-footer a { color: var(--primary); cursor: pointer; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">🐾 FaunaPedia</div>
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterData('tumu')">Tümü</button>
+            <button class="filter-btn" onclick="filterData('memeliler')">Memeliler</button>
+            <button class="filter-btn" onclick="filterData('kuslar')">Kuşlar</button>
+            <button class="filter-btn" onclick="filterData('surungenler')">Sürüngenler</button>
+            <button class="filter-btn" onclick="filterData('deniz')">Deniz Canlıları</button>
+        </div>
+        <div class="auth-menu">
+            <span id="greeting"></span>
+            <button id="btn-login" class="auth-btn" onclick="openModal('loginModal')">Giriş Yap</button>
+            <button id="btn-register" class="auth-btn outline" onclick="openModal('registerModal')">Kayıt Ol</button>
+            <button id="btn-logout" class="logout-btn" onclick="logout()">Çıkış</button>
+        </div>
+    </nav>
+    
+    <div class="hero"><h1>Vahşi Yaşam Ansiklopedisi</h1></div>
+    <div class="grid" id="animal-grid"></div>
+
+    <!-- GİRİŞ MODAL -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('loginModal')">&times;</span>
+            <h2>Giriş Yap</h2>
+            <input type="text" id="login-user" placeholder="Kullanıcı Adı">
+            <input type="password" id="login-pass" placeholder="Şifre">
+            <button class="auth-btn" style="width:100%" onclick="login()">Giriş</button>
+            <div class="modal-footer">Hesabın yok mu? <a onclick="switchModal('loginModal', 'registerModal')">Kayıt Ol</a></div>
+        </div>
+    </div>
+
+    <!-- KAYIT MODAL -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('registerModal')">&times;</span>
+            <h2>Hesap Oluştur</h2>
+            <input type="text" id="reg-user" placeholder="Kullanıcı Adı">
+            <input type="password" id="reg-pass" placeholder="Şifre">
+            <button class="auth-btn" style="width:100%" onclick="register()">Kayıt Ol</button>
+            <div class="modal-footer">Zaten hesabın var mı? <a onclick="switchModal('registerModal', 'loginModal')">Giriş Yap</a></div>
+        </div>
+    </div>
+
+    <script>
+        // --- VERİ ÇEKME VE FİLTRELEME ---
+        let allAnimals = []; // Veritabanından gelen tüm veriyi burada tutacağız
+
+        async function loadAnimals() {
+            try {
+                const res = await fetch('/api/animals');
+                allAnimals = await res.json();
+                renderCards(allAnimals);
+            } catch (err) {
+                document.getElementById('animal-grid').innerHTML = "<h3 style='color:#ff5252; grid-column: 1/-1; text-align:center;'>Sistem Hatası.</h3>";
+            }
+        }
+
+        function filterData(category) {
+            // Butonların aktiflik stilini güncelle
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Filtreleme işlemi
+            if(category === 'tumu') {
+                renderCards(allAnimals);
+            } else {
+                const filtered = allAnimals.filter(animal => animal.category === category);
+                renderCards(filtered);
+            }
+        }
+
+        function renderCards(data) {
+            const grid = document.getElementById('animal-grid');
+            if (data.length === 0) {
+                grid.innerHTML = "<h3 style='color: #888; grid-column: 1 / -1; text-align: center;'>Bu kategoride henüz hayvan bulunmuyor.</h3>";
+                return;
+            }
+            
+            let content = "";
+            data.forEach(a => {
+                content += `
+                    <a href="/hayvan/${a.id}" class="animal-card">
+                        <img src="/static/${a.image_path}" class="animal-img">
+                        <div class="info">
+                            <h3>${a.name}</h3>
+                            <p>${a.short_desc}</p>
+                        </div>
+                    </a>
+                `;
+            });
+            grid.innerHTML = content;
+        }
+
+        // --- KULLANICI İŞLEMLERİ (AUTH) ---
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function switchModal(closeId, openId) { closeModal(closeId); openModal(openId); }
+
+        async function register() {
+            const username = document.getElementById('reg-user').value;
+            const password = document.getElementById('reg-pass').value;
+            const res = await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+            const data = await res.json();
+            alert(data.success || data.error);
+            if(data.success) switchModal('registerModal', 'loginModal');
+        }
+
+        async function login() {
+            const username = document.getElementById('login-user').value;
+            const password = document.getElementById('login-pass').value;
+            const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+            const data = await res.json();
+            
+            if(data.success) {
+                localStorage.setItem('user', username);
+                closeModal('loginModal');
+                checkAuth();
+            } else { alert(data.error); }
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            checkAuth();
+        }
+
+        function checkAuth() {
+            const user = localStorage.getItem('user');
+            if(user) {
+                document.getElementById('btn-login').style.display = 'none';
+                document.getElementById('btn-register').style.display = 'none';
+                document.getElementById('btn-logout').style.display = 'inline-block';
+                document.getElementById('greeting').style.display = 'inline-block';
+                document.getElementById('greeting').innerText = `Hoş geldin, ${user}`;
+            } else {
+                document.getElementById('btn-login').style.display = 'inline-block';
+                document.getElementById('btn-register').style.display = 'inline-block';
+                document.getElementById('btn-logout').style.display = 'none';
+                document.getElementById('greeting').style.display = 'none';
+            }
+        }
+
+        // Sayfa açıldığında verileri yükle ve girişi kontrol et
+        window.onload = () => {
+            loadAnimals();
+            checkAuth();
+        };
+    </script>
+</body>
+</html>
